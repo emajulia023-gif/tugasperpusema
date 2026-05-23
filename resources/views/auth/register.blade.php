@@ -162,7 +162,7 @@ body {
     <div class="right">
         <h2>Register</h2>
 
-        <form method="POST" action="{{ route('register') }}">
+        <form method="POST" action="{{ route('register.post') }}">
             @csrf
 
             <!-- NAME -->

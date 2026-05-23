@@ -173,13 +173,13 @@ body {
         @forelse($books as $book)
         <div class="card">
             <div class="cover">
-                <img src="{{ $book->cover ? asset('storage/' . $book->cover) : asset('img/default-book.jpg') }}" alt="{{ $book->title }}">
+                <img src="{{ $book->cover ? (str_starts_with($book->cover, 'assets/') ? asset($book->cover) : asset('storage/' . $book->cover)) : asset('img/default-book.jpg') }}" alt="{{ $book->title }}">
             </div>
             <div class="info">
                 <h5>{{ $book->title }}</h5>
                 <div class="author">{{ $book->author }}</div>
                 <div class="rating">⭐ 4.5</div>
-                <form action="{{ route('user.borrow-create', $book->id) }}" method="POST">
+                <form action="{{ route('books.borrow', $book->id) }}" method="GET">
                     @csrf
                     <button type="submit" class="btn-pinjam">Pinjam</button>
                 </form>

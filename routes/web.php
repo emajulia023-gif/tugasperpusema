@@ -29,12 +29,12 @@ Route::get('/', function () {
 Route::get('/login', [AuthController::class, 'login'])
     ->name('login');
 
-Route::post('/login', [AuthController::class, 'loginPost']);
+Route::post('/login', [AuthController::class, 'loginPost'])->name('login.post');
 
 Route::get('/register', [AuthController::class, 'register'])
     ->name('register');
 
-Route::post('/register', [AuthController::class, 'registerPost']);
+Route::post('/register', [AuthController::class, 'registerPost'])->name('register.post');
 
 Route::get('/logout', [AuthController::class, 'logout'])
     ->name('logout');
@@ -67,8 +67,6 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/catalog', [BookController::class, 'catalog'])
         ->name('books.catalog');
-      Route::get('/peminjaman/buat/{bookId}', [BorrowController::class, 'create'])
-    ->name('user.borrow.create');
 
     /*
     |--------------------------------------------------------------------------
@@ -76,11 +74,9 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    // halaman form peminjaman
     Route::get('/borrow/{book}', [BorrowController::class, 'create'])
         ->name('books.borrow');
 
-    // simpan peminjaman
     Route::post('/borrow/{book}', [BorrowController::class, 'store'])
         ->name('books.borrow.store');
 
@@ -99,6 +95,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/borrows/{borrow}/print', [BorrowController::class, 'print'])
         ->name('borrows.print');
 
+    Route::get('/borrows/{borrow}/print-return', [BorrowController::class, 'printReturn'])
+        ->name('borrows.printReturn');
+
     /*
     |--------------------------------------------------------------------------
     | ULASAN
@@ -107,7 +106,6 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('reviews', ReviewController::class);
 
-    // laporan ulasan
     Route::get('/reviews/{review}/flag', [ReviewController::class, 'flagForm'])
         ->name('reviews.flag.form');
 
@@ -122,21 +120,10 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('admin')->group(function () {
 
-        /*
-        |--------------------------------------------------------------------------
-        | DASHBOARD ADMIN
-        |--------------------------------------------------------------------------
-        */
-
         Route::get('/dashboard', [AdminController::class, 'dashboard'])
             ->name('admin.dashboard');
 
-        /*
-        |--------------------------------------------------------------------------
-        | KELOLA KATEGORI
-        |--------------------------------------------------------------------------
-        */
-
+        // Kategori
         Route::get('/categories', [AdminController::class, 'categories'])
             ->name('admin.categories');
 
@@ -146,14 +133,9 @@ Route::middleware('auth')->group(function () {
         Route::delete('/categories/{category}', [AdminController::class, 'destroyCategory'])
             ->name('admin.categories.destroy');
 
-        /*
-        |--------------------------------------------------------------------------
-        | KELOLA DATA BUKU
-        |--------------------------------------------------------------------------
-        */
-        // Yang ada sekarang — SALAH
-Route::get('/books', [AdminBookController::class, 'index'])->name('admin.books'); // ← harusnya admin.books.index
-
+        // Buku
+        Route::get('/books', [AdminBookController::class, 'index'])
+            ->name('admin.books');
 
         Route::get('/books/create', [AdminBookController::class, 'create'])
             ->name('admin.books.create');
@@ -170,38 +152,15 @@ Route::get('/books', [AdminBookController::class, 'index'])->name('admin.books')
         Route::delete('/books/{book}', [AdminBookController::class, 'destroy'])
             ->name('admin.books.destroy');
 
-            Route::prefix('admin')->middleware('auth')->group(function () {
-    Route::resource('books', AdminBookController::class)->names([
-        'index'   => 'admin.books.index',
-        'store'   => 'admin.books.store',
-        'destroy' => 'admin.books.destroy',
-    ]);
-});
-
-        /*
-        |--------------------------------------------------------------------------
-        | KELOLA PETUGAS
-        |--------------------------------------------------------------------------
-        */
-
+        // Petugas
         Route::get('/staff', [AdminController::class, 'staff'])
             ->name('admin.staff');
 
-        /*
-        |--------------------------------------------------------------------------
-        | KELOLA USER
-        |--------------------------------------------------------------------------
-        */
-
+        // User
         Route::get('/users', [AdminController::class, 'users'])
             ->name('admin.users');
 
-        /*
-        |--------------------------------------------------------------------------
-        | KELOLA PEMINJAMAN
-        |--------------------------------------------------------------------------
-        */
-
+        // Peminjaman
         Route::get('/borrows', [AdminController::class, 'borrows'])
             ->name('admin.borrows');
 
@@ -211,23 +170,14 @@ Route::get('/books', [AdminBookController::class, 'index'])->name('admin.books')
         Route::post('/borrows/{borrow}/reject', [AdminController::class, 'rejectBorrow'])
             ->name('admin.borrows.reject');
 
-            Route::post('/borrows/{borrow}/confirm-return', [AdminController::class, 'confirmReturn'])
-    ->name('admin.borrows.confirmReturn');
-        /*
-        |--------------------------------------------------------------------------
-        | KELOLA ULASAN
-        |--------------------------------------------------------------------------
-        */
+        Route::post('/borrows/{borrow}/confirm-return', [AdminController::class, 'confirmReturn'])
+            ->name('admin.borrows.confirmReturn');
 
+        // Ulasan
         Route::get('/reviews', [AdminController::class, 'reviews'])
             ->name('admin.reviews');
 
-        /*
-        |--------------------------------------------------------------------------
-        | LAPORAN
-        |--------------------------------------------------------------------------
-        */
-
+        // Laporan
         Route::get('/reports/books', [AdminController::class, 'reportBooks'])
             ->name('admin.reports.books');
 
@@ -249,29 +199,11 @@ Route::get('/books', [AdminBookController::class, 'index'])->name('admin.books')
 
     Route::prefix('petugas')->group(function () {
 
-        /*
-        |--------------------------------------------------------------------------
-        | DASHBOARD PETUGAS
-        |--------------------------------------------------------------------------
-        */
-
         Route::get('/dashboard', [PetugasController::class, 'dashboard'])
             ->name('petugas.dashboard');
 
-        /*
-        |--------------------------------------------------------------------------
-        | DATA BUKU
-        |--------------------------------------------------------------------------
-        */
-
         Route::get('/book', [PetugasController::class, 'book'])
             ->name('petugas.book');
-
-        /*
-        |--------------------------------------------------------------------------
-        | PEMINJAMAN & PENGEMBALIAN
-        |--------------------------------------------------------------------------
-        */
 
         Route::get('/borrows', [PetugasController::class, 'borrows'])
             ->name('petugas.borrows');
@@ -279,14 +211,8 @@ Route::get('/books', [AdminBookController::class, 'index'])->name('admin.books')
         Route::post('/borrows/{borrow}/return', [PetugasController::class, 'returnBook'])
             ->name('petugas.borrows.return');
 
-            Route::post('/borrows/{borrow}/confirm-return', [PetugasController::class, 'confirmReturn'])
-    ->name('petugas.borrows.confirmReturn');
-
-        /*
-        |--------------------------------------------------------------------------
-        | LAPORAN PETUGAS
-        |--------------------------------------------------------------------------
-        */
+        Route::post('/borrows/{borrow}/confirm-return', [PetugasController::class, 'confirmReturn'])
+            ->name('petugas.borrows.confirmReturn');
 
         Route::get('/reports/books', [PetugasController::class, 'reportBooks'])
             ->name('petugas.reports.books');

@@ -402,13 +402,13 @@
     @endif
 
     @php
-        // Filter: hilangkan semua data dengan status 'menunggu'
-       $filteredBorrows = $borrows->reject(fn($b) => $b->status === 'menunggu');
+        // Tampilkan SEMUA status, termasuk menunggu
+        $filteredBorrows = $borrows;
 
-        $total      = $filteredBorrows->count();
-        $dipinjam   = $filteredBorrows->where('status', 'dipinjam')->count();
-        $selesai    = $filteredBorrows->where('status', 'dikembalikan')->count();
-        $terlambat  = $filteredBorrows->where('status', 'dipinjam')
+        $total      = $borrows->count();
+        $dipinjam   = $borrows->where('status', 'dipinjam')->count();
+        $selesai    = $borrows->where('status', 'dikembalikan')->count();
+        $terlambat  = $borrows->where('status', 'dipinjam')
                               ->filter(fn($b) => $b->return_date && \Carbon\Carbon::parse($b->return_date)->isPast())
                               ->count();
     @endphp
@@ -455,7 +455,7 @@
                     <th>Buku</th>
                     <th>Dipinjam</th>
                     <th>Jatuh Tempo</th>
-                    <th>Bukti</th>
+                    <th>Status</th>
                     <th>Aksi</th>
                 </tr>
             </thead>
@@ -464,14 +464,18 @@
                 @php
                     $returnDate = $borrow->return_date ? \Carbon\Carbon::parse($borrow->return_date) : null;
                     $daysLeft   = $returnDate ? now()->diffInDays($returnDate, false) : null;
+
+                    // Cek apakah user sudah pernah ulas buku ini
+                    $sudahUlas = \App\Models\Review::where('user_id', Auth::id())
+                                    ->where('book_id', $borrow->book_id)
+                                    ->exists();
                 @endphp
                 <tr>
-                    <!-- Kolom Buku (tanpa badge status) -->
                     <td>
                         <div class="book-cell">
                             <div class="book-thumb">
-                                @if(!empty($borrow->book->cover_image))
-                                    <img src="{{ asset('storage/' . $borrow->book->cover_image) }}"
+                                @if(!empty($borrow->book->cover))
+                                    <img src="{{ str_starts_with($borrow->book->cover, 'assets/') ? asset($borrow->book->cover) : asset('storage/' . $borrow->book->cover) }}"
                                          alt="{{ $borrow->book->title }}">
                                 @else
                                     <i class="fas fa-book"></i>
@@ -484,17 +488,12 @@
                         </div>
                     </td>
 
-                    <!-- Tanggal Peminjaman -->
                     <td>
                         <div class="date-main">
                             {{ $borrow->borrowed_at ? \Carbon\Carbon::parse($borrow->borrowed_at)->format('d M Y') : '-' }}
                         </div>
-                        <div style="font-size:11px;color:#7a7060;">
-                            {{ $borrow->borrowed_at ? \Carbon\Carbon::parse($borrow->borrowed_at)->format('H:i') : '' }}
-                        </div>
                     </td>
 
-                    <!-- Jatuh Tempo -->
                     <td>
                         @if($returnDate)
                             <div class="date-main">{{ $returnDate->format('d M Y') }}</div>
@@ -512,46 +511,74 @@
                         @endif
                     </td>
 
-                    <!-- Bukti Peminjaman & Pengembalian -->
+                    {{-- Kolom Status --}}
                     <td>
-                        <div class="proof-group">
-                            <!-- Bukti Peminjaman (selalu ada) -->
-                            <a href="{{ route('borrows.print', $borrow) }}" class="btn-proof" title="Cetak bukti peminjaman">
-                                <i class="fas fa-receipt"></i> Peminjaman
-                            </a>
+                        @if($borrow->status === 'menunggu')
+                            <span style="background:rgba(251,191,36,0.15);color:#fbbf24;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;">
+                                <i class="fas fa-clock"></i> Menunggu
+                            </span>
+                        @elseif($borrow->status === 'dipinjam')
+                            <span style="background:rgba(96,165,250,0.15);color:#60a5fa;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;">
+                                <i class="fas fa-book-reader"></i> Dipinjam
+                            </span>
+                        @elseif($borrow->status === 'menunggu_kembali')
+                            <span style="background:rgba(167,139,250,0.15);color:#a78bfa;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;">
+                                <i class="fas fa-hourglass-half"></i> Menunggu Konfirmasi
+                            </span>
+                        @elseif($borrow->status === 'dikembalikan')
+                            <span style="background:rgba(110,231,183,0.15);color:#6ee7b7;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;">
+                                <i class="fas fa-check-circle"></i> Selesai
+                            </span>
+                        @elseif($borrow->status === 'ditolak')
+                            <span style="background:rgba(248,113,113,0.15);color:#f87171;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;">
+                                <i class="fas fa-times-circle"></i> Ditolak
+                            </span>
+                        @endif
+                    </td>
 
-                            <!-- Bukti Pengembalian (hanya jika status dikembalikan) -->
-                            @if($borrow->status === 'dikembalikan')
-                                <a href="{{ route('borrows.printReturn', $borrow) }}" class="btn-proof btn-return-proof" title="Cetak bukti pengembalian">
-                                    <i class="fas fa-undo-alt"></i> Pengembalian
+                    {{-- Kolom Aksi --}}
+                    <td>
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                            @if($borrow->status === 'dipinjam')
+                                <form action="{{ route('borrows.return', $borrow) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn-kembalikan">
+                                        <i class="fas fa-undo-alt"></i> Kembalikan
+                                    </button>
+                                </form>
+
+                            @elseif($borrow->status === 'dikembalikan')
+                                {{-- Tombol cetak bukti --}}
+                                <a href="{{ route('borrows.print', $borrow) }}" class="btn-proof">
+                                    <i class="fas fa-receipt"></i> Bukti
                                 </a>
+                                {{-- Tombol ulas — hanya jika belum pernah ulas buku ini --}}
+                                @if(!$sudahUlas)
+                                    <a href="{{ route('reviews.create') }}?book_id={{ $borrow->book_id }}" class="btn-proof" style="border-color:rgba(251,191,36,0.4);color:#fbbf24;">
+                                        <i class="fas fa-star"></i> Ulas
+                                    </a>
+                                @else
+                                    <span style="font-size:11px;color:#5a5248;"><i class="fas fa-check"></i> Sudah diulas</span>
+                                @endif
+
+                            @elseif($borrow->status === 'menunggu')
+                                <span style="color:#7a7060;font-size:11px;">Menunggu verifikasi admin</span>
+
+                            @elseif($borrow->status === 'menunggu_kembali')
+                                <span style="color:#a78bfa;font-size:11px;"><i class="fas fa-hourglass-half"></i> Menunggu konfirmasi</span>
+
+                            @elseif($borrow->status === 'ditolak')
+                                <span style="color:#f87171;font-size:11px;"><i class="fas fa-times"></i> Ditolak</span>
                             @endif
                         </div>
                     </td>
-
-                    <!-- Aksi (Kembalikan / status teks) -->
-<td>
-    @if($borrow->status === 'dipinjam')
-        <form action="{{ route('borrows.return', $borrow) }}" method="POST">
-            @csrf
-            <button type="submit" class="btn-kembalikan">Kembalikan</button>
-        </form>
-    @elseif($borrow->status === 'menunggu_kembali')
-        <span style="color:#fbbf24;font-size:12px;">
-            <i class="fas fa-hourglass-half" style="margin-right:4px;"></i>Menunggu konfirmasi
-        </span>
-    @elseif($borrow->status === 'ditolak')
-        <span class="text-ditolak"><i class="fas fa-times" style="margin-right:4px;"></i>Ditolak</span>
-    @else
-        <span class="text-selesai">Selesai</span>
-    @endif
-</td>
                 </tr>
                 @empty
                 <tr class="empty-row">
                     <td colspan="5">
                         <i class="fas fa-book" style="font-size:28px;color:#5a5248;display:block;margin-bottom:10px;"></i>
-                        Tidak ada riwayat peminjaman yang tersedia.
+                        Belum ada riwayat peminjaman.
+                        <br><a href="{{ route('books.catalog') }}" style="color:#c9a84c;font-size:13px;margin-top:8px;display:inline-block;">Lihat Katalog →</a>
                     </td>
                 </tr>
                 @endforelse

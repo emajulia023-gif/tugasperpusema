@@ -23,22 +23,60 @@ class ReviewController extends Controller
 
     public function create()
     {
-        $books = Book::orderBy('title')->get();
-        return view('reviews.tambah-ulasan', compact('books'));
+        $user = Auth::user();
+
+        // Ambil hanya buku yang pernah dipinjam user ini dan sudah dikembalikan
+        $borrowedBookIds = \App\Models\Borrow::where('user_id', $user->id)
+            ->where('status', 'dikembalikan')
+            ->pluck('book_id')
+            ->unique();
+
+        $books = Book::whereIn('id', $borrowedBookIds)->orderBy('title')->get();
+
+        // Buku yang sudah diulas user ini
+        $reviewedBookIds = \App\Models\Review::where('user_id', $user->id)->pluck('book_id');
+
+        // Hapus buku yang sudah diulas dari pilihan
+        $books = $books->whereNotIn('id', $reviewedBookIds);
+
+        $selectedBookId = request('book_id');
+
+        return view('reviews.tambah-ulasan', compact('books', 'selectedBookId'));
     }
 
     public function store(Request $request)
     {
+        $user = Auth::user();
+
         $request->validate([
             'book_id' => 'required|exists:books,id',
-            'rating' => 'required|integer|min:1|max:5',
+            'rating'  => 'required|integer|min:1|max:5',
             'comment' => 'required|string|min:5',
         ]);
 
+        // Pastikan user pernah meminjam dan sudah mengembalikan buku ini
+        $hasBorrowed = \App\Models\Borrow::where('user_id', $user->id)
+            ->where('book_id', $request->book_id)
+            ->where('status', 'dikembalikan')
+            ->exists();
+
+        if (!$hasBorrowed) {
+            return back()->withErrors(['book_id' => 'Kamu hanya bisa mengulas buku yang sudah pernah kamu pinjam dan kembalikan.']);
+        }
+
+        // Cegah ulasan duplikat
+        $alreadyReviewed = \App\Models\Review::where('user_id', $user->id)
+            ->where('book_id', $request->book_id)
+            ->exists();
+
+        if ($alreadyReviewed) {
+            return back()->withErrors(['book_id' => 'Kamu sudah pernah mengulas buku ini.']);
+        }
+
         Review::create([
             'book_id' => $request->book_id,
-            'user_id' => Auth::id(),
-            'rating' => $request->rating,
+            'user_id' => $user->id,
+            'rating'  => $request->rating,
             'comment' => $request->comment,
         ]);
 
@@ -77,5 +115,16 @@ class ReviewController extends Controller
     {
         $review->delete();
         return redirect()->route('reviews.index')->with('success', 'Ulasan berhasil dihapus.');
+    }
+
+    public function flagForm(Review $review)
+    {
+        return view('reviews.detail-ulasan', compact('review'));
+    }
+
+    public function flagSubmit(Request $request, Review $review)
+    {
+        // Flag functionality placeholder — redirect back with info
+        return redirect()->route('reviews.index')->with('success', 'Ulasan berhasil dilaporkan.');
     }
 }

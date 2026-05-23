@@ -36,54 +36,27 @@ class PetugasController extends Controller
         $this->authorizePetugas();
 
         return view('petugas.dashboard', [
-
-            // total buku
-            'books' => Book::count(),
-
-            // buku sedang dipinjam
-            'borrowed' => Borrow::where('status', 'dipinjam')->count(),
-
-            // buku sudah dikembalikan
-            'returned' => Borrow::where('status', 'dikembalikan')->count(),
-
-            // pending
-            'pending' => Borrow::where('status', 'pending')->count(),
-
-            // total user
-            'users' => User::where('role', 'user')->count(),
+            'books'    => \App\Models\Book::count(),
+            'borrowed' => \App\Models\Borrow::where('status', 'dipinjam')->count(),
+            'returned' => \App\Models\Borrow::where('status', 'dikembalikan')->count(),
+            'users'    => \App\Models\User::where('role', 'user')->count(),
         ]);
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | DATA BUKU
-    |--------------------------------------------------------------------------
-    */
 
     public function book()
     {
         $this->authorizePetugas();
 
-        $books = Book::with('category')
-            ->latest()
-            ->get();
+        $books = \App\Models\Book::with('category')->latest()->get();
 
-        return view('petugas.book', compact('books'));
+        return view('petugas.books', compact('books'));
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | DATA PEMINJAMAN
-    |--------------------------------------------------------------------------
-    */
 
     public function borrows()
     {
         $this->authorizePetugas();
 
-        $borrows = Borrow::with(['user', 'book'])
-            ->latest()
-            ->get();
+        $borrows = \App\Models\Borrow::with(['user', 'book'])->latest()->get();
 
         return view('petugas.borrows', compact('borrows'));
     }
@@ -137,33 +110,37 @@ class PetugasController extends Controller
     {
         $this->authorizePetugas();
 
-        $books = Book::with('category')
-            ->orderBy('title')
-            ->get();
+        $books = Book::with('category')->orderBy('title')->get();
 
-        return view(
-            'petugas.reports.books',
-            compact('books')
-        );
+        return view('petugas.reports.books', compact('books'));
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | LAPORAN PEMINJAMAN
-    |--------------------------------------------------------------------------
-    */
+    public function confirmReturn(Borrow $borrow)
+    {
+        $this->authorizePetugas();
+
+        if ($borrow->status !== 'menunggu_kembali') {
+            return back()->with('error', 'Pengembalian ini sudah diproses.');
+        }
+
+        $borrow->update([
+            'status'      => 'dikembalikan',
+            'returned_at' => now()->toDateString(),
+        ]);
+
+        if ($borrow->book) {
+            $borrow->book->increment('stock');
+        }
+
+        return back()->with('success', 'Pengembalian buku berhasil dikonfirmasi.');
+    }
 
     public function reportBorrows()
     {
         $this->authorizePetugas();
 
-        $borrows = Borrow::with(['user', 'book'])
-            ->latest()
-            ->get();
+        $borrows = Borrow::with(['user', 'book'])->latest()->get();
 
-        return view(
-            'petugas.reports.borrows',
-            compact('borrows')
-        );
+        return view('petugas.reports.borrows', compact('borrows'));
     }
 }

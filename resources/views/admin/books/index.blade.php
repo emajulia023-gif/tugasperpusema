@@ -92,7 +92,7 @@ tbody td { padding: 12px 16px; color: #fff; font-size: 13.5px; vertical-align: m
                 <tr>
                     <td>
                         @if($book->cover)
-                            <img src="{{ asset('storage/' . $book->cover) }}" class="cover-thumb" alt="cover">
+                            <img src="{{ str_starts_with($book->cover, 'assets/') ? asset($book->cover) : asset('storage/' . $book->cover) }}" class="cover-thumb" alt="cover">
                         @else
                             <div class="no-cover">📖</div>
                         @endif

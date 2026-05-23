@@ -194,8 +194,8 @@
                         <td>
                             <div class="user-cell">
                                 <div class="book-cover">
-                                    @if(!empty($borrow->book->cover_image))
-                                        <img src="{{ asset('storage/' . $borrow->book->cover_image) }}"
+                                    @if(!empty($borrow->book->cover))
+                                        <img src="{{ str_starts_with($borrow->book->cover, 'assets/') ? asset($borrow->book->cover) : asset('storage/' . $borrow->book->cover) }}"
                                              alt="{{ $borrow->book->title }}">
                                     @else
                                         📖

@@ -1,509 +1,108 @@
-{{-- resources/views/petugas/dashboard.blade.php --}}
 @extends('layouts.app')
-
-@section('title', 'Dashboard Petugas')
-
-@section('styles')
-{{-- Font & Icons --}}
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-
-<style>
-/* ================= RESET & BASE ================= */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    background: #ece4bd;
-    font-family: 'DM Sans', 'Segoe UI', system-ui, -apple-system, 'Georgia', serif;
-    line-height: 1.5;
-}
-
-/* ================= TOPBAR ================= */
-.topbar {
-    background: #0d3b75;
-    height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 24px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-.top-left {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-.menu-icon {
-    color: white;
-    font-size: 28px;
-    cursor: pointer;
-}
-
-.logo {
-    color: #f3d27c;
-    font-size: 20px;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.top-right {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.profile-circle {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: #f3d27c;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    color: #0d3b75;
-}
-
-.role-text {
-    color: #f3d27c;
-    font-size: 15px;
-    font-weight: 600;
-    text-transform: capitalize;
-}
-
-.logout-btn {
-    background: rgba(255, 255, 255, 0.15);
-    color: #f3d27c;
-    border: none;
-    padding: 6px 14px;
-    border-radius: 30px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.logout-btn:hover {
-    background: rgba(255, 255, 255, 0.3);
-    color: white;
-}
-
-/* ================= MAIN CONTENT ================= */
-.main-content {
-    padding: 28px 32px;
-    max-width: 1300px;
-    margin: 0 auto;
-}
-
-/* Welcome Card */
-.welcome-card {
-    background: #0d3b75;
-    border-radius: 20px;
-    padding: 28px 32px;
-    margin-bottom: 40px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-}
-
-.welcome-card h2 {
-    color: #f3d27c;
-    font-size: 28px;
-    font-weight: 700;
-    margin-bottom: 8px;
-    letter-spacing: -0.3px;
-}
-
-.welcome-card p {
-    color: #cfdfed;
-    font-size: 15px;
-    line-height: 1.5;
-    max-width: 80%;
-}
-
-/* Stats Grid */
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 24px;
-    margin-bottom: 48px;
-}
-
-.stat-card {
-    background: #ffffff;
-    border-radius: 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    overflow: hidden;
-    transition: transform 0.2s, box-shadow 0.2s;
-    text-align: center;
-}
-
-.stat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
-}
-
-.stat-top {
-    height: 8px;
-    background: #0d3b75;
-}
-
-.stat-body {
-    padding: 28px 16px 24px;
-}
-
-.stat-body i {
-    font-size: 48px;
-    color: #0d3b75;
-    margin-bottom: 16px;
-    display: inline-block;
-}
-
-.stat-number {
-    font-size: 32px;
-    font-weight: 700;
-    color: #1a2c3e;
-    line-height: 1.2;
-    margin-bottom: 6px;
-}
-
-.stat-label {
-    font-size: 14px;
-    font-weight: 500;
-    color: #5a6874;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-/* Chart Card */
-.chart-card {
-    background: #ffffff;
-    border-radius: 24px;
-    padding: 20px 28px 28px;
-    margin-bottom: 48px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
-    position: relative;
-}
-
-.chart-top {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 8px;
-    background: #0d3b75;
-    border-radius: 24px 24px 0 0;
-}
-
-.chart-title {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 22px;
-    font-weight: 700;
-    color: #0d3b75;
-    margin: 20px 0 24px 0;
-}
-
-.chart-title i {
-    font-size: 28px;
-}
-
-/* Bar rows */
-.bar-row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 18px;
-    flex-wrap: wrap;
-}
-
-.bar-label {
-    width: 130px;
-    font-weight: 600;
-    font-size: 15px;
-    color: #1f3a4b;
-}
-
-.bar-track {
-    flex: 1;
-    background: #eef2f5;
-    border-radius: 40px;
-    height: 36px;
-    overflow: hidden;
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
-}
-
-.bar-fill {
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding-right: 14px;
-    font-weight: 600;
-    font-size: 14px;
-    border-radius: 40px;
-    transition: width 0.3s ease;
-}
-
-/* Warna batang */
-.c1 { background: #0d3b75; color: white; }
-.c2 { background: #b9ea9f; color: #1a2c3e; }
-.c3 { background: #df9de7; color: #1a2c3e; }
-.c4 { background: #f19c82; color: #1a2c3e; }
-.c5 { background: #efe29c; color: #1a2c3e; }
-
-/* Footer Card */
-.footer-card {
-    background: #0d3b75;
-    border-radius: 20px;
-    padding: 28px 32px;
-    color: white;
-    margin-top: 20px;
-}
-
-.footer-grid {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr;
-    gap: 24px;
-}
-
-.footer-brand {
-    font-size: 18px;
-    font-weight: bold;
-    margin-bottom: 12px;
-    color: #f3d27c;
-}
-
-.footer-desc {
-    font-size: 14px;
-    line-height: 1.5;
-    opacity: 0.9;
-}
-
-.footer-title {
-    font-size: 16px;
-    font-weight: bold;
-    margin-bottom: 12px;
-    color: #f3d27c;
-}
-
-.footer-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 8px;
-    font-size: 13px;
-    opacity: 0.9;
-}
-
-.footer-link {
-    display: block;
-    color: white;
-    text-decoration: none;
-    margin-bottom: 8px;
-    font-size: 13px;
-    opacity: 0.9;
-    transition: opacity 0.2s;
-}
-
-.footer-link:hover {
-    opacity: 1;
-    color: #f3d27c;
-}
-
-/* Responsive */
-@media (max-width: 1000px) {
-    .main-content {
-        padding: 20px;
-    }
-    .stats-grid {
-        gap: 16px;
-    }
-    .stat-body {
-        padding: 20px 12px;
-    }
-    .stat-number {
-        font-size: 26px;
-    }
-    .bar-label {
-        width: 110px;
-        font-size: 14px;
-    }
-}
-
-@media (max-width: 768px) {
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 16px;
-    }
-    .welcome-card p {
-        max-width: 100%;
-    }
-    .chart-title {
-        font-size: 20px;
-    }
-    .bar-row {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 6px;
-    }
-    .bar-label {
-        width: auto;
-    }
-    .bar-track {
-        width: 100%;
-    }
-    .footer-grid {
-        grid-template-columns: 1fr;
-        gap: 24px;
-    }
-}
-
-@media (max-width: 480px) {
-    .stats-grid {
-        grid-template-columns: 1fr;
-    }
-    .main-content {
-        padding: 16px;
-    }
-    .welcome-card {
-        padding: 20px;
-    }
-    .welcome-card h2 {
-        font-size: 24px;
-    }
-    .chart-card {
-        padding: 16px;
-    }
-}
-</style>
+@section('title', 'Dashboard Petugas - Perpustakaan Online')
+@section('hideNavbar')
 @endsection
 
 @section('content')
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #f5f1ea; font-family: 'Georgia', serif; color: #0c3b6f; }
+
+.topbar { position: sticky; top: 0; z-index: 999; height: 74px; background: #0c3b6f; border-bottom: 2px solid rgba(201,168,76,0.20); display: flex; align-items: center; padding: 0 40px; gap: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+.hamburger-btn { width: 48px; height: 48px; border: none; background: rgba(248,249,250,0.89); border: 1px solid rgba(250,250,249,0.94); border-radius: 14px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; cursor: pointer; transition: .3s; }
+.hamburger-btn:hover { background: rgba(34,85,143,0.15); }
+.hamburger-btn span { width: 22px; height: 2px; background: #0c3b6f; border-radius: 10px; transition: .3s; }
+.hamburger-btn.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger-btn.open span:nth-child(2) { opacity: 0; }
+.hamburger-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.topbar-title { font-size: 21px; font-weight: 700; color: #f1ddb0; display: flex; align-items: center; gap: 10px; }
+.role-badge { background: rgba(12,59,111,0.10); border: 1px solid rgba(237,245,253,0.25); color: #dde3eb; padding: 6px 15px; border-radius: 30px; font-size: 11px; display: flex; align-items: center; gap: 6px; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+.topbar-search { width: 250px; height: 44px; border: 1px solid rgba(244,249,255,0.98); background: rgba(255,255,255,0.84); border-radius: 12px; padding: 0 18px; color: #0c3b6f; outline: none; }
+.topbar-search::placeholder { color: #0c3b6f; }
+.topbar-user { display: flex; align-items: center; gap: 10px; color: rgb(240,239,238); font-size: 14px; }
+.user-dot { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #f3f5f8; display: flex; align-items: center; justify-content: center; color: #e8edf1; }
+
+.sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 999; opacity: 0; pointer-events: none; transition: .3s; }
+.sidebar-overlay.visible { opacity: 1; pointer-events: all; }
+.sidebar-drawer { position: fixed; top: 0; left: 0; width: 320px; height: 100%; background: #0c3b6f; z-index: 9999; transform: translateX(-100%); transition: .35s; border-right: 1px solid rgba(12,59,111,0.2); display: flex; flex-direction: column; overflow-y: auto; }
+.sidebar-drawer.open { transform: translateX(0); }
+.sidebar-header { padding: 32px 28px; border-bottom: 1px solid rgba(12,59,111,0.08); }
+.sidebar-header h4 { color: #e4eaf1; font-size: 20px; }
+.sidebar-header p { color: #bccadf; margin-top: 6px; font-size: 13px; }
+.sidebar-label { padding: 20px 28px 8px; color: #abc1dd; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+.sidebar-link { display: flex; align-items: center; gap: 14px; padding: 14px 28px; color: #bcae88; text-decoration: none; font-size: 14px; transition: .2s; border-left: 3px solid transparent; }
+.sidebar-link:hover, .sidebar-link.active { background: rgba(4,30,59,0.08); color: #f1ddb0; border-left: 3px solid #c9a84c; text-decoration: none; }
+.sidebar-footer { margin-top: auto; padding: 24px 28px; border-top: 1px solid rgba(12,59,111,0.08); }
+
+.main-content { padding: 40px; }
+.hero-card { background: #0c3b6f; border-radius: 18px; padding: 40px; margin-bottom: 30px; color: white; }
+.hero-card h2 { color: rgb(176,223,241); margin-bottom: 10px; font-size: 28px; }
+.hero-card p { color: #c7f0fa; line-height: 1.7; }
+.stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; }
+.stat-card { background: white; border: 1px solid rgb(168,228,236); border-radius: 14px; padding: 28px; transition: .3s; }
+.stat-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+.stat-card h3 { font-size: 30px; margin-bottom: 8px; color: #181511; }
+.stat-card p { color: #8a7e66; font-size: 13px; }
+
+@media(max-width: 768px) { .topbar-search { display: none; } .stat-grid { grid-template-columns: repeat(2,1fr); } .main-content { padding: 20px; } .topbar { padding: 0 20px; } }
+</style>
+
 <div class="topbar">
-    <div class="top-left">
-        <div class="menu-icon">☰</div>
-        <div class="logo">
-            <i class="ti ti-building-library"></i> literature
+    <button class="hamburger-btn" id="hamburgerBtn"><span></span><span></span><span></span></button>
+    <div class="topbar-title"><i class="fas fa-book-open"></i> Perpustakaan Online</div>
+    <div class="role-badge"><i class="fas fa-user-tie"></i> PETUGAS PANEL</div>
+    <div class="topbar-right">
+        <input type="text" class="topbar-search" placeholder="Cari data...">
+        <div class="topbar-user">
+            <div class="user-dot"><i class="fas fa-user-tie"></i></div>
+            {{ Auth::user()->name }}
         </div>
     </div>
-    <div class="top-right">
-        <div class="profile-circle">
-            <i class="ti ti-user"></i>
-        </div>
-        <div class="role-text">petugas</div>
-        <a href="{{ route('logout') }}" class="logout-btn" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-            <i class="ti ti-logout"></i> Keluar
-        </a>
-        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar-drawer" id="sidebarDrawer">
+    <div class="sidebar-header">
+        <h4>Petugas Dashboard</h4>
+        <p>Perpustakaan Online</p>
+    </div>
+    <div class="sidebar-label">Manajemen</div>
+    <a href="{{ route('petugas.book') }}" class="sidebar-link"><i class="fas fa-book"></i> Data Buku</a>
+    <a href="{{ route('petugas.borrows') }}" class="sidebar-link"><i class="fas fa-book-reader"></i> Peminjaman &amp; Pengembalian</a>
+    <div class="sidebar-label">Generate Laporan</div>
+    <a href="{{ route('petugas.reports.books') }}" class="sidebar-link"><i class="fas fa-file-alt"></i> Laporan Buku</a>
+    <a href="{{ route('petugas.reports.borrows') }}" class="sidebar-link"><i class="fas fa-file-invoice"></i> Laporan Peminjaman</a>
+    <div class="sidebar-footer">
+        <form method="POST" action="{{ route('logout') }}">
             @csrf
+            <button type="submit" style="background:none;border:none;color:#bcae88;cursor:pointer;font-size:14px;font-family:Georgia,serif;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
         </form>
     </div>
 </div>
 
 <div class="main-content">
-    {{-- WELCOME CARD --}}
-    <div class="welcome-card">
-        <h2>Selamat Datang, Petugas</h2>
-        <p>Kelola seluruh sistem perpustakaan digital dengan mudah, cepat, dan profesional melalui dashboard petugas.</p>
+    <div class="hero-card">
+        <h2>Selamat Datang, {{ Auth::user()->name }}</h2>
+        <p>Pantau dan kelola aktivitas peminjaman buku perpustakaan dengan mudah melalui dashboard petugas.</p>
     </div>
-
-    {{-- STATS GRID --}}
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-top"></div>
-            <div class="stat-body">
-                <i class="ti ti-book"></i>
-                <div class="stat-number">{{ $books ?? 0 }}</div>
-                <div class="stat-label">Total Buku</div>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-top"></div>
-            <div class="stat-body">
-                <i class="ti ti-books"></i>
-                <div class="stat-number">{{ $borrowed ?? 0 }}</div>
-                <div class="stat-label">Dipinjam</div>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-top"></div>
-            <div class="stat-body">
-                <i class="ti ti-refresh"></i>
-                <div class="stat-number">{{ $returned ?? 0 }}</div>
-                <div class="stat-label">Terlambat</div>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-top"></div>
-            <div class="stat-body">
-                <i class="ti ti-users"></i>
-                <div class="stat-number">{{ $users ?? 0 }}</div>
-                <div class="stat-label">Total Pengguna</div>
-            </div>
-        </div>
-    </div>
-
-    {{-- CHART CARD --}}
-    <div class="chart-card">
-        <div class="chart-top"></div>
-        <div class="chart-title">
-            <i class="ti ti-chart-bar"></i> Buku Paling Diminati
-        </div>
-        @php
-            $booksChart = [
-                ['name' => 'Laut Bercerita', 'total' => 35, 'class' => 'c1'],
-                ['name' => 'Bumi Manusia', 'total' => 25, 'class' => 'c2'],
-                ['name' => 'Laskar Pelangi', 'total' => 20, 'class' => 'c3'],
-                ['name' => 'Perahu Kertas', 'total' => 15, 'class' => 'c4'],
-                ['name' => 'Pulang', 'total' => 5, 'class' => 'c5'],
-            ];
-            $max = collect($booksChart)->max('total');
-        @endphp
-        @foreach($booksChart as $book)
-        <div class="bar-row">
-            <div class="bar-label">{{ $book['name'] }}</div>
-            <div class="bar-track">
-                <div class="bar-fill {{ $book['class'] }}" style="width: {{ ($book['total'] / $max) * 100 }}%">
-                    {{ $book['total'] }}
-                </div>
-            </div>
-        </div>
-        @endforeach
-    </div>
-
-    {{-- FOOTER CARD --}}
-    <div class="footer-card">
-        <div class="footer-grid">
-            <div>
-                <div class="footer-brand"><i class="ti ti-building-library"></i> literature</div>
-                <div class="footer-desc">Platform perpustakaan digital untuk membaca dan belajar tanpa batas.</div>
-            </div>
-            <div>
-                <div class="footer-title">Contact Us</div>
-                <div class="footer-row"><i class="ti ti-map-pin"></i> Jl. Contoh No.123, Indonesia</div>
-                <div class="footer-row"><i class="ti ti-phone"></i> +62 812 3456 7890 (WhatsApp)</div>
-                <div class="footer-row"><i class="ti ti-mail"></i> email@perpus.com</div>
-            </div>
-            <div>
-                <div class="footer-title">Menu</div>
-                <a href="{{ route('petugas.book') }}" class="footer-link">Kelola Data Buku</a>
-                <a href="{{ route('petugas.borrows') }}" class="footer-link">Kelola peminjaman & pengembalian</a>
-                <a href="{{ route('petugas.reports.books') }}" class="footer-link">Cetak Data Buku</a>
-                <a href="{{ route('petugas.reports.borrows') }}" class="footer-link">Cetak peminjaman & pengembalian</a>
-            </div>
-        </div>
+    <div class="stat-grid">
+        <div class="stat-card"><h3>{{ $books }}</h3><p>Total Buku</p></div>
+        <div class="stat-card"><h3>{{ $borrowed }}</h3><p>Sedang Dipinjam</p></div>
+        <div class="stat-card"><h3>{{ $returned }}</h3><p>Dikembalikan</p></div>
+        <div class="stat-card"><h3>{{ $users }}</h3><p>Total User</p></div>
     </div>
 </div>
+
+<script>
+const btn = document.getElementById("hamburgerBtn");
+const drawer = document.getElementById("sidebarDrawer");
+const overlay = document.getElementById("sidebarOverlay");
+function openSidebar() { drawer.classList.add("open"); overlay.classList.add("visible"); btn.classList.add("open"); }
+function closeSidebar() { drawer.classList.remove("open"); overlay.classList.remove("visible"); btn.classList.remove("open"); }
+btn.addEventListener("click", () => drawer.classList.contains("open") ? closeSidebar() : openSidebar());
+overlay.addEventListener("click", closeSidebar);
+</script>
 @endsection

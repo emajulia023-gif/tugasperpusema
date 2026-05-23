@@ -212,7 +212,11 @@ footer {
         <a href="#home">Home</a>
         <a href="#books">Books</a>
         <a href="#categories">categories</a>
-        <a href="{{ route('login') }}" class="btn-sign">Sign In</a>
+        @auth
+            <a href="{{ route('dashboard') }}" class="btn-sign">Dashboard</a>
+        @else
+            <a href="{{ route('login') }}" class="btn-sign">Sign In</a>
+        @endauth
     </nav>
 </header>
 

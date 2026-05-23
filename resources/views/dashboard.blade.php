@@ -728,7 +728,7 @@
                 <div class="book-card">
                     <div class="book-cover">
                        @if(!empty($book->cover))
-    <img src="{{ asset('storage/' . $book->cover) }}"
+    <img src="{{ str_starts_with($book->cover, 'assets/') ? asset($book->cover) : asset('storage/' . $book->cover) }}"
                                  alt="{{ $book->title }}"
                                  onerror="this.parentElement.innerHTML='<div class=\'book-cover-fallback\'><i class=\'fas fa-book\'></i></div>'">
                         @else
@@ -778,7 +778,7 @@
                 <div class="col-md-4 mb-4 mb-md-0">
                     <div class="rekomendasi-cover">
                         @if(!empty($recommendedBook) && !empty($recommendedBook->cover))
-    <img src="{{ asset('storage/' . $recommendedBook->cover) }}"
+    <img src="{{ str_starts_with($recommendedBook->cover, 'assets/') ? asset($recommendedBook->cover) : asset('storage/' . $recommendedBook->cover) }}"
                                  alt="{{ $recommendedBook->title }}"
                                  onerror="this.parentElement.innerHTML='<div class=\'rekomendasi-cover-fallback\'><i class=\'fas fa-book\'></i></div>'">
                         @else

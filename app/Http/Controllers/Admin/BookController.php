@@ -4,16 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Book;
+use App\Models\Borrow;
 use App\Models\Category;
-use App\Models\Borrow; // ditambahkan untuk cek peminjaman langsung jika relasi loans tidak ada
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class BookController extends Controller
 {
-    private function validationRules(bool $coverRequired = false): array
+    private function validationRules(): array
     {
         return [
             'category_id'    => 'required|exists:categories,id',
@@ -23,15 +23,14 @@ class BookController extends Controller
             'published_year' => 'nullable|integer|min:1900|max:' . (date('Y') + 5),
             'stock'          => 'required|integer|min:0',
             'summary'        => 'nullable|string',
-            'status'         => 'required|in:available,borrowed,damaged,missing',
-            'cover'          => ($coverRequired ? 'required' : 'nullable')
-                                . '|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'status'         => 'required|in:available,unavailable',
+            'cover'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
 
     public function index(): View
     {
-        return view('admin.books', [
+        return view('admin.books.index', [
             'books'      => Book::with('category')->latest()->paginate(20),
             'categories' => Category::orderBy('name')->get(),
         ]);
@@ -39,14 +38,14 @@ class BookController extends Controller
 
     public function create(): View
     {
-        return view('admin.books-create', [
+        return view('admin.books.create', [
             'categories' => Category::orderBy('name')->get(),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate($this->validationRules(false)); // cover tidak wajib
+        $data = $request->validate($this->validationRules());
 
         if ($request->hasFile('cover')) {
             $data['cover'] = $request->file('cover')->store('covers', 'public');
@@ -60,7 +59,7 @@ class BookController extends Controller
 
     public function edit(Book $book): View
     {
-        return view('admin.books-edit', [
+        return view('admin.books.edit', [
             'book'       => $book,
             'categories' => Category::orderBy('name')->get(),
         ]);
@@ -68,14 +67,18 @@ class BookController extends Controller
 
     public function update(Request $request, Book $book): RedirectResponse
     {
-        $data = $request->validate($this->validationRules(false));
+        $data = $request->validate($this->validationRules());
 
         if ($request->hasFile('cover')) {
+            // Hapus cover lama hanya jika bukan dari public/assets (seeder)
             $this->deleteCover($book);
             $data['cover'] = $request->file('cover')->store('covers', 'public');
+        } else {
+            // Pertahankan cover lama
+            unset($data['cover']);
         }
 
-        if ($request->boolean('remove_cover') && $book->cover) {
+        if ($request->boolean('remove_cover')) {
             $this->deleteCover($book);
             $data['cover'] = null;
         }
@@ -88,7 +91,6 @@ class BookController extends Controller
 
     public function destroy(Book $book): RedirectResponse
     {
-        // Cek apakah buku sedang dipinjam (status menunggu/dipinjam) menggunakan model Borrow
         $isBorrowed = Borrow::where('book_id', $book->id)
             ->whereIn('status', ['menunggu', 'dipinjam'])
             ->exists();
@@ -107,7 +109,10 @@ class BookController extends Controller
 
     private function deleteCover(Book $book): void
     {
-        if ($book->cover && Storage::disk('public')->exists($book->cover)) {
+        // Jangan hapus file dari public/assets (data seeder)
+        if ($book->cover
+            && !str_starts_with($book->cover, 'assets/')
+            && Storage::disk('public')->exists($book->cover)) {
             Storage::disk('public')->delete($book->cover);
         }
     }

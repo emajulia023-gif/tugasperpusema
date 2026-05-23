@@ -81,4 +81,13 @@ public function create($bookId)
 
         return view('user.borrow-print', compact('borrow'));
     }
+
+    public function printReturn(Borrow $borrow)
+    {
+        if ($borrow->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        return view('user.borrow-print', compact('borrow'));
+    }
 }

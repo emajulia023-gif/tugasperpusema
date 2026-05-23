@@ -28,7 +28,7 @@ class BookController extends Controller
         $books = $query->latest()->paginate(12);
         $categories = Category::orderBy('name')->get();
 
-        return view('catalog', compact('books', 'categories'));
+        return view('books.catalog', compact('books', 'categories'));
     }
 
     public function index()
