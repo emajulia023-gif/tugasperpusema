@@ -335,31 +335,31 @@
     </div>
 
     <div class="filter-info">
-        <span>🌧️ Status: Seluruh Petugas Aktif & Nonaktif</span>
-        <span>📅 Periode Laporan: April 2026</span>
-        <span class="filter-badge">🕒 Dicetak: 29 April 2026 · 15:47 WIB</span>
+        <span>🌧️ Status: Seluruh Petugas Terdaftar</span>
+        <span>📅 Periode Laporan: {{ now()->format('F Y') }}</span>
+        <span class="filter-badge">🕒 Dicetak: {{ now()->format('d F Y · H:i') }} WIB</span>
     </div>
 
     <div class="stat-petugas">
         <div class="stat-card-rain">
             <div class="stat-label">TOTAL PETUGAS</div>
-            <div class="stat-number">14</div>
+            <div class="stat-number">{{ $totalStaff }}</div>
         </div>
         <div class="stat-card-rain">
-            <div class="stat-label">AKTIF</div>
-            <div class="stat-number">10</div>
+            <div class="stat-label">TERDAFTAR</div>
+            <div class="stat-number">{{ $totalStaff }}</div>
         </div>
         <div class="stat-card-rain">
-            <div class="stat-label">CUTI / NONAKTIF</div>
-            <div class="stat-number">4</div>
+            <div class="stat-label">DARI DATABASE</div>
+            <div class="stat-number">{{ $totalStaff }}</div>
         </div>
         <div class="stat-card-rain">
-            <div class="stat-label">PUSTAKAWAN</div>
-            <div class="stat-number">7</div>
+            <div class="stat-label">ROLE PETUGAS</div>
+            <div class="stat-number">{{ $totalStaff }}</div>
         </div>
         <div class="stat-card-rain">
-            <div class="stat-label">ADMIN SIRKULASI</div>
-            <div class="stat-number">5</div>
+            <div class="stat-label">PETUGAS AKTIF</div>
+            <div class="stat-number">{{ $totalStaff }}</div>
         </div>
     </div>
 
@@ -377,137 +377,26 @@
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td>PTG-001</td>
-                    <td>
-                        <div class="petugas-avatar">
-                            <div class="avatar-icon">DS</div>
-                            <span>Dewi Sartika, S.Pd</span>
-                        </div>
-                     </td>
-                    <td><span class="role-badge role-librarian">📖 Kepala Pustakawan</span></td>
-                    <td>dewi@novelbandung.id<br>+62 812 3456 789</td>
-                    <td>Pagi (08.00-15.00)</td>
-                    <td><span class="status-aktif">● Aktif</span></td>
-                    <td>10 Jan 2020</td>
-                </tr>
-                <tr>
-                    <td>PTG-002</td>
-                    <td><div class="petugas-avatar"><div class="avatar-icon">AR</div><span>Aceng Ruhiyat</span></div></td>
-                    <td><span class="role-badge role-librarian">📚 Pustakawan Senior</span></td>
-                    <td>aceng@novelbandung.id<br>+62 822 5678 123</td>
-                    <td>Sore (14.00-21.00)</td>
-                    <td><span class="status-aktif">● Aktif</span></td>
-                    <td>15 Mar 2021</td>
-                </tr>
-                <tr>
-                    <td>PTG-003</td>
-                    <td><div class="petugas-avatar"><div class="avatar-icon">SN</div><span>Siti Nuraeni</span></div></td>
-                    <td><span class="role-badge role-admin">🖥️ Admin Sirkulasi</span></td>
-                    <td>siti@novelbandung.id<br>+62 853 9876 543</td>
-                    <td>Pagi (08.00-15.00)</td>
-                    <td><span class="status-aktif">● Aktif</span></td>
-                    <td>02 Jul 2022</td>
-                </tr>
-                <tr>
-                    <td>PTG-004</td>
-                    <td><div class="petugas-avatar"><div class="avatar-icon">RP</div><span>Rizal Purnama</span></div></td>
-                    <td><span class="role-badge role-tech">🔧 IT & Digital Library</span></td>
-                    <td>rizal@novelbandung.id<br>+62 878 3456 987</td>
-                    <td>Fleksibel</td>
-                    <td><span class="status-aktif">● Aktif</span></td>
-                    <td>20 Sep 2023</td>
-                </tr>
-                <tr>
-                    <td>PTG-005</td>
-                    <td><div class="petugas-avatar"><div class="avatar-icon">LW</div><span>Lina Wijaya</span></div></td>
-                    <td><span class="role-badge role-librarian">📖 Pustakawan Muda</span></td>
-                    <td>lina@novelbandung.id<br>+62 896 5432 109</td>
-                    <td>Malam (17.00-22.00)</td>
-                    <td><span class="status-aktif">● Aktif</span></td>
-                    <td>10 Jan 2024</td>
-                </tr>
-                <tr>
-                    <td>PTG-006</td>
-                    <td><div class="petugas-avatar"><div class="avatar-icon">BS</div><span>Bambang Suprapto</span></div></td>
-                    <td><span class="role-badge role-admin">📌 Admin Pengembalian</span></td>
-                    <td>bambang@novelbandung.id<br>+62 812 2222 888</td>
-                    <td>Pagi (08.00-15.00)</td>
-                    <td><span class="status-cuti">🌿 Cuti</span></td>
-                    <td>01 Apr 2022</td>
-                </tr>
-                <tr>
-                    <td>PTG-007</td>
-                    <td><div class="petugas-avatar"><div class="avatar-icon">NA</div><span>Nadia Azzahra</span></div></td>
-                    <td><span class="role-badge role-librarian">📚 Pustakawan Anak</span></td>
-                    <td>nadia@novelbandung.id<br>+62 856 7890 123</td>
-                    <td>Sore (14.00-21.00)</td>
-                    <td><span class="status-aktif">● Aktif</span></td>
-                    <td>15 Nov 2023</td>
-                </tr>
-                <tr>
-                    <td>PTG-008</td>
-                    <td><div class="petugas-avatar"><div class="avatar-icon">HP</div><span>Herman Purnomo</span></div></td>
-                    <td><span class="role-badge role-tech">🔌 Teknisi Perpus</span></td>
-                    <td>herman@novelbandung.id<br>+62 813 4567 890</td>
-                    <td>Shift Pagi</td>
-                    <td><span class="status-aktif">● Aktif</span></td>
-                    <td>12 Mei 2021</td>
-                </tr>
-                <tr>
-                    <td>PTG-009</td>
-                    <td><div class="petugas-avatar"><div class="avatar-icon">FY</div><span>Farah Yulianti</span></div></td>
-                    <td><span class="role-badge role-admin">🎫 Admin Keanggotaan</span></td>
-                    <td>farah@novelbandung.id<br>+62 895 4321 678</td>
-                    <td>Sore (14.00-21.00)</td>
-                    <td><span class="status-aktif">● Aktif</span></td>
-                    <td>03 Feb 2024</td>
-                </tr>
-                <tr>
-                    <td>PTG-010</td>
-                    <td><div class="petugas-avatar"><div class="avatar-icon">AW</div><span>Agus Wibowo</span></div></td>
-                    <td><span class="role-badge role-librarian">📖 Pustakawan</span></td>
-                    <td>agus@novelbandung.id<br>+62 857 1111 222</td>
-                    <td>Malam</td>
-                    <td><span class="status-nonaktif">● Nonaktif</span></td>
-                    <td>22 Agt 2020</td>
-                </tr>
-                <tr>
-                    <td>PTG-011</td>
-                    <td><div class="petugas-avatar"><div class="avatar-icon">RM</div><span>Rina Marlina</span></div></td>
-                    <td><span class="role-badge role-admin">📋 Admin Lapor</span></td>
-                    <td>rina@novelbandung.id<br>+62 812 7777 555</td>
-                    <td>Pagi</td>
-                    <td><span class="status-cuti">🌿 Cuti Melahirkan</span></td>
-                    <td>10 Okt 2022</td>
-                </tr>
-                <tr>
-                    <td>PTG-012</td>
-                    <td><div class="petugas-avatar"><div class="avatar-icon">DS</div><span>Diki Supriadi</span></div></td>
-                    <td><span class="role-badge role-tech">💻 Digital Library</span></td>
-                    <td>diki@novelbandung.id<br>+62 878 9090 121</td>
-                    <td>Fleksibel</td>
-                    <td><span class="status-aktif">● Aktif</span></td>
-                    <td>01 Jan 2025</td>
-                </tr>
-                <tr>
-                    <td>PTG-013</td>
-                    <td><div class="petugas-avatar"><div class="avatar-icon">CP</div><span>Citra Puspita</span></div></td>
-                    <td><span class="role-badge role-librarian">📚 Pustakawan Layanan</span></td>
-                    <td>citra@novelbandung.id<br>+62 822 3333 444</td>
-                    <td>Sore</td>
-                    <td><span class="status-aktif">● Aktif</span></td>
-                    <td>20 Jun 2024</td>
-                </tr>
-                <tr>
-                    <td>PTG-014</td>
-                    <td><div class="petugas-avatar"><div class="avatar-icon">YR</div><span>Yudi Rahman</span></div></td>
-                    <td><span class="role-badge role-admin">🔐 Keamanan & Sirkulasi</span></td>
-                    <td>yudi@novelbandung.id<br>+62 813 2222 666</td>
-                    <td>Malam</td>
-                    <td><span class="status-nonaktif">● Nonaktif</span></td>
-                    <td>15 Jul 2021</td>
-                </tr>
+                @forelse($staff as $person)
+                    <tr>
+                        <td>PTG-{{ str_pad($person->id, 3, '0', STR_PAD_LEFT) }}</td>
+                        <td>
+                            <div class="petugas-avatar">
+                                <div class="avatar-icon">{{ strtoupper(substr($person->name, 0, 2)) }}</div>
+                                <span>{{ $person->name }}</span>
+                            </div>
+                        </td>
+                        <td><span class="role-badge role-librarian">📖 {{ ucfirst($person->role ?? 'petugas') }}</span></td>
+                        <td>{{ $person->email }}</td>
+                        <td>-</td>
+                        <td><span class="status-aktif">● Aktif</span></td>
+                        <td>{{ optional($person->created_at)->format('d M Y') }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" style="text-align:center;">Tidak ada petugas terdaftar.</td>
+                    </tr>
+                @endforelse
             </tbody>
         </table>
     </div>

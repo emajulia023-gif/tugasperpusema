@@ -84,7 +84,7 @@
             background: #0c3b6f;
             color: #f3efdf;
             backdrop-filter: blur(4px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 12px (0,0,0,0.2);
         }
 
         .btn-rain:hover {
@@ -93,10 +93,10 @@
         }
 
         .btn-back {
-            background: #5a4d33;
+            background: #0c3b6f;
         }
         .btn-back:hover {
-            background: #3e3422;
+            background: #0c3b6f;
         }
 
         /* ========== NOTA STYLE ========== */
@@ -105,7 +105,7 @@
             margin: 0 auto 40px auto;
             background: #fefaf0;
             border-radius: 28px;
-            box-shadow: 0 20px 35px -10px rgba(28, 32, 28, 0.3);
+            box-shadow: 0 20px 35px -10px rgba(12, 59, 111, 0.3);
             overflow: hidden;
             border: 1px solid #ddd2b6;
             position: relative;
@@ -162,11 +162,11 @@
 
         .label {
             font-weight: 600;
-            color: #5a4d33;
+            color: #0c3b6f;
         }
 
         .value {
-            color: #2c3a2b;
+            color: #0c3b6f;
         }
 
         .status-rain {
@@ -179,12 +179,12 @@
 
         .status-dipinjam {
             background: #e7e1cf;
-            color: #8b6b3d;
+            color: #0c3b6f;
             border-left: 3px solid #b8860b;
         }
 
         .status-kembali {
-            background: #e0f0e0;
+            background: #d7e5f1;
             color: #0c3b6f;
             border-left: 3px solid #0c3b6f;
         }
@@ -199,7 +199,7 @@
             text-align: left;
             padding: 12px 8px;
             background: #f6efdf;
-            color: #4d3e2b;
+            color: #0c3b6f;
             font-weight: 600;
             border-bottom: 2px solid #dbcfa8;
         }
@@ -207,7 +207,7 @@
         .rain-table td {
             padding: 12px 8px;
             border-bottom: 1px solid #ede3cf;
-            color: #3a2e1e;
+            color: #0c3b6f;
         }
 
         .quote-area {
@@ -227,7 +227,7 @@
             background: #fefaeef5;
             backdrop-filter: blur(2px);
             border-radius: 32px;
-            box-shadow: 0 20px 35px -8px rgba(28, 28, 20, 0.3);
+            box-shadow: 0 20px 35px -8px rgba(12, 59, 111, 0.3);
             border: 1px solid #ccc297;
             overflow: hidden;
         }
@@ -256,7 +256,7 @@
             justify-content: space-between;
             flex-wrap: wrap;
             font-size: 13px;
-            color: #4f4a36;
+            color: #0c3b6f;
             border-bottom: 1px solid #e2d6bd;
         }
 
@@ -280,7 +280,7 @@
         .stat-rain .stat-label {
             font-size: 11px;
             text-transform: uppercase;
-            color: #7f6e51;
+            color: #0c3b6f;
         }
 
         .stat-rain .stat-number {
@@ -298,7 +298,7 @@
             background: #efe6d3;
             padding: 14px 12px;
             text-align: left;
-            color: #3b2f1f;
+            color: #0c3b6f;
             font-weight: 700;
         }
 
@@ -308,7 +308,7 @@
         }
 
         .rekap-footer {
-            background: #242c1f;
+            background: #0c3b6f;
             padding: 20px 35px;
             color: #c7c9aa;
             font-size: 11px;
@@ -366,48 +366,69 @@
             <div class="library-sub">Jl. Cihampelas No. 89 · Kopi, Hujan, dan Cerita</div>
         </div>
         <div class="nota-body">
-            <div class="info-line"><span class="label">📅 Tanggal Pinjam</span><span class="value">26 April 2026 · 15:30 WIB</span></div>
-            <div class="info-line"><span class="label">⏳ Jatuh Tempo</span><span class="value">3 Mei 2026 · Senja</span></div>
-            <div class="info-line"><span class="label">🌧️ Status</span><span class="value"><span class="status-rain status-dipinjam">sedang dibaca · after rain</span></span></div>
-            <div class="info-line"><span class="label">👤 Peminjam</span><span class="value">Kirana Maharani · NIM 2101023</span></div>
-            <div class="info-line"><span class="label">🎭 Komunitas</span><span class="value">Bandung Literary Club</span></div>
+            @if(isset($noteBorrow) && $noteBorrow)
+                <div class="info-line"><span class="label">📅 Tanggal Pinjam</span><span class="value">{{ optional($noteBorrow->borrowed_at) ? \Carbon\Carbon::parse($noteBorrow->borrowed_at)->translatedFormat('d F Y H:i') : '-' }}</span></div>
+                <div class="info-line"><span class="label">⏳ Jatuh Tempo</span><span class="value">{{ $noteBorrow->return_date ? \Carbon\Carbon::parse($noteBorrow->return_date)->translatedFormat('d F Y') : '-' }}</span></div>
+                <div class="info-line"><span class="label">🌧️ Status</span><span class="value"><span class="status-rain {{ $noteBorrow->status == 'dipinjam' ? 'status-dipinjam' : 'status-kembali' }}">{{ $noteBorrow->status }}</span></span></div>
+                <div class="info-line"><span class="label">👤 Peminjam</span><span class="value">{{ $noteBorrow->user->name ?? '—' }}</span></div>
+                <div class="info-line"><span class="label">🎭 Komunitas</span><span class="value">{{ $noteBorrow->user->community ?? '-' }}</span></div>
 
-            <table class="rain-table">
-                <thead><tr><th>Kode</th><th>Judul Novel</th><th>Penulis</th><th>Jml</th></tr></thead>
-                <tbody>
-                    <tr><td>NV-014</td><td><i>Pulang - Perih</i></td><td>Leila S. Chudori</td><td>1 eks</td></tr>
-                    <tr><td>NV-089</td><td><i>Hujan Bulan Juni</i></td><td>Sapardi Djoko Damono</td><td>1 eks</td></tr>
-                    <tr><td>NV-112</td><td><i>Cantik Itu Luka</i></td><td>Eka Kurniawan</td><td>1 eks</td></tr>
-                </tbody>
-            </table>
+                <table class="rain-table">
+                    <thead><tr><th>Kode</th><th>Judul Novel</th><th>Penulis</th><th>Jml</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td>{{ $noteBorrow->book->code ?? '-' }}</td>
+                            <td><i>{{ $noteBorrow->book->title ?? ($noteBorrow->book->name ?? '-') }}</i></td>
+                            <td>{{ $noteBorrow->book->author ?? '-' }}</td>
+                            <td>1 eks</td>
+                        </tr>
+                    </tbody>
+                </table>
 
-            <div class="quote-area">
-                “Dan setelah hujan, buku selalu mengerti cara merangkai sunyi.” <br>— Perpustakaan Novel Bandung
-            </div>
+                <div class="quote-area">
+                    “Dan setelah hujan, buku selalu mengerti cara merangkai sunyi.” <br>— Perpustakaan Novel Bandung
+                </div>
 
-            <div style="display: flex; justify-content: space-between; margin-top: 35px;">
-                <div><div style="border-top: 1px solid #aa9f7e; width: 150px; margin-bottom: 6px;"></div>Peminjam,<br>Kirana M.</div>
-                <div><div style="border-top: 1px solid #aa9f7e; width: 150px; margin-bottom: 6px;"></div>Pustakawan,<br>Mbak Dewi (Senja)</div>
-            </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 35px;">
+                    <div><div style="border-top: 1px solid #aa9f7e; width: 150px; margin-bottom: 6px;"></div>Peminjam,<br>{{ $noteBorrow->user->name ?? '' }}</div>
+                    <div><div style="border-top: 1px solid #aa9f7e; width: 150px; margin-bottom: 6px;"></div>Pustakawan,<br>Mbak Dewi (Senja)</div>
+                </div>
+            @else
+                <div class="info-line"><span class="label">Tidak ada nota untuk ditampilkan.</span></div>
+            @endif
         </div>
     </div>
 
-    <div class="nota-card">
-        <div class="nota-header" style="background: linear-gradient(105deg, #325533, #1d3a1a);">
-            <div class="library-name">☕ SLIP PENGEMBALIAN</div>
-            <div class="library-sub">"setelah hujan, cerita kembali ke rak"</div>
-        </div>
-        <div class="nota-body">
-            <div class="info-line"><span class="label">📆 Tanggal Kembali</span><span class="value">29 April 2026 · 11:20</span></div>
+   <div class="nota-card">
+    <div class="nota-header" style="background: linear-gradient(105deg, #0c3b6f, #274466);">
+        <div class="library-name">☕ SLIP PENGEMBALIAN</div>
+        <div class="library-sub">"setelah hujan, cerita kembali ke rak"</div>
+    </div>
+    <div class="nota-body">
+        @if(isset($noteBorrow) && $noteBorrow)
+            <div class="info-line"><span class="label">📆 Tanggal Kembali</span><span class="value">{{ $noteBorrow->returned_at ? \Carbon\Carbon::parse($noteBorrow->returned_at)->translatedFormat('d F Y H:i') : '-' }}</span></div>
             <div class="info-line"><span class="label">🍂 Denda</span><span class="value">Rp 0 (tepat waktu)</span></div>
-            <div class="info-line"><span class="label">📖 Status</span><span class="value"><span class="status-rain status-kembali">kembali & aman</span></span></div>
-            <div class="info-line"><span class="label">Nama</span><span class="value">Rangga Aditya</span></div>
+            <div class="info-line"><span class="label">📖 Status</span><span class="value"><span class="status-rain status-kembali">{{ $noteBorrow->status }}</span></span></div>
+            <div class="info-line"><span class="label">👤 Nama</span><span class="value">{{ $noteBorrow->user->name ?? '—' }}</span></div>
             <table class="rain-table">
-                <thead><tr><th>Kode</th><th>Novel</th><th>Kondisi</th></tr></thead>
-                <tbody><tr><td>NV-204</td><td><i>Laut Bercerita</i></td><td>sampul basah kena hujan? 😌 maaf</td></tr></tbody>
+                <thead><tr><th>Kode</th><th>Novel</th><th>Penulis</th><th>Jml</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td>{{ $noteBorrow->book->code ?? '-' }}</td>
+                        <td><i>{{ $noteBorrow->book->title ?? ($noteBorrow->book->name ?? '-') }}</i></td>
+                        <td>{{ $noteBorrow->book->author ?? '-' }}</td>
+                        <td>1 eks</td>
+                    </tr>
+                </tbody>
             </table>
-            <div class="quote-area">“Buku yang dikembalikan membawa cerita baru.”</div>
-        </div>
+            <div class="quote-area">"Buku yang dikembalikan membawa cerita baru."</div>
+            <div style="display: flex; justify-content: space-between; margin-top: 35px;">
+                <div><div style="border-top: 1px solid #aa9f7e; width: 150px; margin-bottom: 6px;"></div>Peminjam,<br>{{ $noteBorrow->user->name ?? '' }}</div>
+                <div><div style="border-top: 1px solid #aa9f7e; width: 150px; margin-bottom: 6px;"></div>Pustakawan,<br>Mbak Dewi (Senja)</div>
+            </div>
+        @else
+            <div class="info-line"><span class="label">Tidak ada data pengembalian.</span></div>
+        @endif
     </div>
 </div>
 
@@ -424,11 +445,11 @@
             <span>🍃 Dicetak saat gerimis: 29 April 2026</span>
         </div>
         <div class="stat-row">
-            <div class="stat-rain"><div class="stat-label">Total Peminjaman</div><div class="stat-number">42</div></div>
-            <div class="stat-rain"><div class="stat-label">Sedang Dibaca</div><div class="stat-number">14</div></div>
-            <div class="stat-rain"><div class="stat-label">Sudah Kembali</div><div class="stat-number">26</div></div>
-            <div class="stat-rain"><div class="stat-label">Terlambat (denda)</div><div class="stat-number">2</div></div>
-            <div class="stat-rain"><div class="stat-label">Total Denda</div><div class="stat-number">Rp 48.000</div></div>
+            <div class="stat-rain"><div class="stat-label">Total Peminjaman</div><div class="stat-number">{{ $totalBorrows ?? 0 }}</div></div>
+            <div class="stat-rain"><div class="stat-label">Sedang Dibaca</div><div class="stat-number">{{ $totalActive ?? 0 }}</div></div>
+            <div class="stat-rain"><div class="stat-label">Sudah Kembali</div><div class="stat-number">{{ $totalReturned ?? 0 }}</div></div>
+            <div class="stat-rain"><div class="stat-label">Terlambat (denda)</div><div class="stat-number">{{ $totalLate ?? 0 }}</div></div>
+            <div class="stat-rain"><div class="stat-label">Total Denda</div><div class="stat-number">Rp {{ number_format($totalFine ?? 0, 0, ',', '.') }}</div></div>
         </div>
         <div style="overflow-x: auto; padding: 0 5px;">
             <table class="table-rain">
@@ -436,16 +457,28 @@
                     <tr><th>No</th><th>Tgl Pinjam</th><th>Tgl Kembali</th><th>Peminjam</th><th>Judul Novel</th><th>Status</th><th>Denda</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td>1</td><td>01 Apr 2026</td><td>05 Apr</td><td>Aisyah</td><td>Bumi Manusia</td><td><span class="status-rain status-kembali">kembali</span></td><td>0</td></tr>
-                    <tr><td>2</td><td>03 Apr</td><td>-</td><td>Bima</td><td>Anak Semua Bangsa</td><td><span class="status-rain status-dipinjam">dipinjam</span></td><td>-</td></tr>
-                    <tr><td>3</td><td>07 Apr</td><td>12 Apr</td><td>Citra</td><td>Ronggeng Dukuh Paruk</td><td><span class="status-rain status-kembali">kembali</span></td><td>0</td></tr>
-                    <tr><td>4</td><td>10 Apr</td><td>-</td><td>Dimas</td><td>Hujan (Tere Liye)</td><td><span class="status-rain status-dipinjam">dipinjam</span></td><td>-</td></tr>
-                    <tr><td>5</td><td>14 Apr</td><td>19 Apr</td><td>Elang</td><td>Negeri 5 Menara</td><td><span class="status-rain status-kembali">kembali</span></td><td>0</td></tr>
-                    <tr><td>6</td><td>17 Apr</td><td>23 Apr</td><td>Fina</td><td>Laskar Pelangi</td><td><span class="status-rain status-kembali">kembali</span></td><td>0</td></tr>
-                    <tr><td>7</td><td>20 Apr</td><td>-</td><td>Gilang</td><td>Perahu Kertas</td><td><span class="status-rain status-dipinjam">dipinjam</span></td><td>-</td></tr>
-                    <tr><td>8</td><td>22 Apr</td><td>28 Apr</td><td>Hani</td><td>Dilan 1990</td><td><span class="status-rain status-kembali">kembali</span></td><td>0</td></tr>
-                    <tr><td>9</td><td>25 Apr</td><td>-</td><td>Ika</td><td>Orang-Orang Biasa</td><td><span class="status-rain status-dipinjam">dipinjam</span></td><td>-</td></tr>
-                    <tr><td>10</td><td>27 Apr</td><td>-</td><td>Juno</td><td>Rindu (Tere Liye)</td><td><span class="status-rain status-terlambat">terlambat</span></td><td>Rp 24.000</td></tr>
+                    @forelse($borrows as $index => $borrow)
+                        @php
+                            $status = $borrow->status ?? '';
+                            $statusClass = 'status-dipinjam';
+                            if (in_array($status, ['dikembalikan', 'kembali'])) $statusClass = 'status-kembali';
+                            if (in_array($status, ['terlambat', 'ditolak', 'menunggu_kembali'])) $statusClass = 'status-terlambat';
+                            $borrowedAt = optional($borrow->borrowed_at) ? \Carbon\Carbon::parse($borrow->borrowed_at)->format('d M Y') : '-';
+                            $returnedAt = optional($borrow->returned_at) ? \Carbon\Carbon::parse($borrow->returned_at)->format('d M Y') : ($borrow->return_date ? \Carbon\Carbon::parse($borrow->return_date)->format('d M Y') : '-');
+                            $fine = $borrow->fine ?? 0;
+                        @endphp
+                        <tr>
+                            <td><a href="?borrow_id={{ $borrow->id }}" style="text-decoration:none;color:inherit">{{ $index + 1 }}</a></td>
+                            <td>{{ $borrowedAt }}</td>
+                            <td>{{ $returnedAt }}</td>
+                            <td>{{ $borrow->user->name ?? '—' }}</td>
+                            <td>{{ $borrow->book->title ?? ($borrow->book->name ?? '—') }}</td>
+                            <td><span class="status-rain {{ $statusClass }}">{{ $status }}</span></td>
+                            <td>{{ $fine ? 'Rp ' . number_format($fine, 0, ',', '.') : '-' }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="7" style="text-align:center;">Tidak ada data peminjaman</td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

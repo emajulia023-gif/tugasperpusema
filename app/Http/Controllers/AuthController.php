@@ -12,6 +12,18 @@ class AuthController extends Controller
 {
     public function login()
     {
+        if (Auth::check()) {
+            $role = strtolower(trim(Auth::user()->role ?? ''));
+            if ($role === 'admin') {
+                return redirect()->route('admin.dashboard');
+            }
+            if ($role === 'petugas') {
+                return redirect()->route('petugas.dashboard');
+            }
+
+            return redirect()->route('dashboard');
+        }
+
         return view('auth.login');
     }
 
@@ -21,7 +33,17 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended('/dashboard');
+            $role = strtolower(trim(Auth::user()->role ?? ''));
+
+            if ($role === 'admin') {
+                return redirect()->route('admin.dashboard');
+            }
+
+            if ($role === 'petugas') {
+                return redirect()->route('petugas.dashboard');
+            }
+
+            return redirect()->route('dashboard');
         }
 
         return back()->withErrors(['email' => 'Email atau password salah'])->withInput($request->only('email'));

@@ -42,6 +42,31 @@ Route::get('/logout', [AuthController::class, 'logout'])
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout.post');
 
+// Dev login routes (only available in local environment)
+Route::get('/dev-login-admin', function () {
+    if (! app()->environment('local')) {
+        abort(403);
+    }
+    $user = \App\Models\User::where('role', 'admin')->first();
+    if (! $user) {
+        abort(404, 'Admin user not found');
+    }
+    auth()->loginUsingId($user->id);
+    return redirect()->route('admin.dashboard');
+});
+
+Route::get('/dev-login-petugas', function () {
+    if (! app()->environment('local')) {
+        abort(403);
+    }
+    $user = \App\Models\User::where('role', 'petugas')->first();
+    if (! $user) {
+        abort(404, 'Petugas user not found');
+    }
+    auth()->loginUsingId($user->id);
+    return redirect()->route('petugas.dashboard');
+});
+
 /*
 |--------------------------------------------------------------------------
 | PROTECTED ROUTES
@@ -119,7 +144,7 @@ Route::middleware('auth')->group(function () {
     */
 
     Route::prefix('admin')->group(function () {
-
+        // Admin dashboard
         Route::get('/dashboard', [AdminController::class, 'dashboard'])
             ->name('admin.dashboard');
 

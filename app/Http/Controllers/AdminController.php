@@ -146,9 +146,22 @@ class AdminController extends Controller
     public function staff()
     {
         $this->authorizeAdmin();
-        return view('admin.staff', [
-            'staff' => User::where('role', 'petugas')->get(),
-        ]);
+
+        $staff = User::where('role', 'petugas')->get();
+
+        // Today's transactions
+        $today = now()->toDateString();
+        $transactions = Borrow::with(['user', 'book'])
+            ->whereDate('borrowed_at', $today)
+            ->orderByDesc('borrowed_at')
+            ->get();
+
+        $totalTransaksi = $transactions->count();
+        $totalDipinjam = Borrow::where('status', 'dipinjam')->count();
+        $totalKembali = Borrow::whereDate('returned_at', $today)->count();
+        $totalTerlambat = Borrow::where('status', 'terlambat')->count();
+
+        return view('admin.staff', compact('staff', 'transactions', 'totalTransaksi', 'totalDipinjam', 'totalKembali', 'totalTerlambat'));
     }
 
     public function users()
@@ -237,15 +250,48 @@ class AdminController extends Controller
         return view('admin.reports.users', ['users' => User::where('role', 'user')->get()]);
     }
 
-    public function reportBorrows()
+    public function reportBorrows(\Illuminate\Http\Request $request)
     {
         $this->authorizeAdmin();
-        return view('admin.reports.borrows', ['borrows' => Borrow::with(['user', 'book'])->get()]);
+
+        $borrows = Borrow::with(['user', 'book'])->orderByDesc('borrowed_at')->get();
+
+        $totalBorrows = Borrow::count();
+        $totalActive = Borrow::whereNull('returned_at')->orWhere('status', 'dipinjam')->count();
+        $totalReturned = Borrow::whereNotNull('returned_at')->count();
+        $totalLate = Borrow::whereNotNull('returned_at')
+            ->whereColumn('returned_at', '>', 'return_date')
+            ->count();
+
+        // Sum fine if column exists
+        $totalFine = 0;
+        try {
+            $totalFine = (int) Borrow::sum('fine');
+        } catch (\Exception $e) {
+            $totalFine = 0;
+        }
+
+        // Pick borrow to show in nota: from query param `borrow_id` or first one
+        $noteBorrow = null;
+        if ($request->query('borrow_id')) {
+            $noteBorrow = Borrow::with(['user', 'book'])->find($request->query('borrow_id'));
+        }
+        if (! $noteBorrow) {
+            $noteBorrow = $borrows->first();
+        }
+
+        return view('admin.reports.borrows', compact(
+            'borrows', 'totalBorrows', 'totalActive', 'totalReturned', 'totalLate', 'totalFine', 'noteBorrow'
+        ));
     }
 
     public function reportStaff()
     {
         $this->authorizeAdmin();
-        return view('admin.reports.staff', ['staff' => User::where('role', 'petugas')->get()]);
+
+        $staff = User::where('role', 'petugas')->get();
+        $totalStaff = $staff->count();
+
+        return view('admin.reports.staff', compact('staff', 'totalStaff'));
     }
 }

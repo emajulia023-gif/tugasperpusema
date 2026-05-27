@@ -9,23 +9,23 @@
 body {
     margin: 0;
     font-family: 'Segoe UI', sans-serif;
-    background: #1a1713;
+    background: #e9eff8;
 }
 .topbar {
-    background: #1a1713;
+    background: #0c3b6f;
     padding: 15px 25px;
     display: flex;
     align-items: center;
-    border-bottom: 2px solid #c9a84c;
+    border-bottom: 2px solid rgba(255,255,255,0.18);
 }
 .hamburger {
     font-size: 22px;
-    color: #c9a84c;
+    color: #ffffff;
     cursor: pointer;
     margin-right: 15px;
 }
 .title {
-    color: #c9a84c;
+    color: #ffffff;
     font-size: 22px;
     font-weight: bold;
 }
@@ -35,7 +35,7 @@ body {
     left: -260px;
     width: 260px;
     height: 100%;
-    background: #1e1c17;
+    background: #0c3b6f;
     transition: 0.3s;
     padding-top: 60px;
     z-index: 1000;
@@ -47,13 +47,13 @@ body {
 .menu a {
     display: block;
     padding: 12px 20px;
-    color: #a89970;
+    color: #f4f7ff;
     text-decoration: none;
 }
-.menu a:hover { background: rgba(201,168,76,0.1); color: #c9a84c; }
+.menu a:hover { background: rgba(255,255,255,0.08); color: #ffffff; }
 .logout {
     padding: 20px;
-    border-top: 1px solid rgba(201,168,76,0.2);
+    border-top: 1px solid rgba(255,255,255,0.12);
 }
 .logout a { color: #e07070; text-decoration: none; }
 .logout a:hover { color: red; }

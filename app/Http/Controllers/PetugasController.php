@@ -135,12 +135,37 @@ class PetugasController extends Controller
         return back()->with('success', 'Pengembalian buku berhasil dikonfirmasi.');
     }
 
-    public function reportBorrows()
+    public function reportBorrows(\Illuminate\Http\Request $request)
     {
         $this->authorizePetugas();
 
-        $borrows = Borrow::with(['user', 'book'])->latest()->get();
+        $borrows = Borrow::with(['user', 'book'])->orderByDesc('borrowed_at')->get();
 
-        return view('petugas.reports.borrows', compact('borrows'));
+        $totalBorrows = Borrow::count();
+        $totalActive = Borrow::whereNull('returned_at')->orWhere('status', 'dipinjam')->count();
+        $totalReturned = Borrow::whereNotNull('returned_at')->count();
+        $totalLate = Borrow::whereNotNull('returned_at')
+            ->whereColumn('returned_at', '>', 'return_date')
+            ->count();
+
+        $totalFine = 0;
+        try {
+            $totalFine = (int) Borrow::sum('fine');
+        } catch (\Exception $e) {
+            $totalFine = 0;
+        }
+
+        // pick borrow to show in nota
+        $noteBorrow = null;
+        if ($request->query('borrow_id')) {
+            $noteBorrow = Borrow::with(['user', 'book'])->find($request->query('borrow_id'));
+        }
+        if (! $noteBorrow) {
+            $noteBorrow = $borrows->first();
+        }
+
+        return view('petugas.reports.borrows', compact(
+            'borrows', 'totalBorrows', 'totalActive', 'totalReturned', 'totalLate', 'totalFine', 'noteBorrow'
+        ));
     }
 }
